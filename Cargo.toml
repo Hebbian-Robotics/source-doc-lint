@@ -2,7 +2,7 @@
 name = "source-doc-lint"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.98"
 license = "MIT"
 description = "Configurable source comment and documentation linter"
 repository = "https://github.com/Hebbian-Robotics/source-doc-lint"

@@ -1,6 +1,6 @@
 # Contributing
 
-Build from the repository root with Rust 1.95 or later and a platform C compiler.
+Build from the repository root with Rust 1.98 or later and a platform C compiler.
 GitHub Issues is the place to report bugs or propose changes. For a detection
 bug, include the smallest source snippet and configuration that reproduce it,
 plus the expected finding. Open pull requests against `main`.
