@@ -45,9 +45,9 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Update a directly installed Source Doc Lint executable.
+    /// Update a standalone install to the latest public release.
     Update {
-        /// Report whether an update is available without installing it.
+        /// Check for a public release without installing it.
         #[arg(long)]
         check: bool,
     },
@@ -205,7 +205,14 @@ fn main() -> ExitCode {
     let arguments = Arguments::parse();
     let outcome = match arguments.command {
         Some(Command::Update { check }) => update::run(check).map(|()| ExitCode::SUCCESS),
-        None => run(arguments),
+        None => {
+            let show_update_notice = !arguments.json;
+            let result = run(arguments);
+            if show_update_notice && matches!(result, Ok(ExitCode::SUCCESS)) {
+                update::notify();
+            }
+            result
+        }
     };
     match outcome {
         Ok(exit) => exit,

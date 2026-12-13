@@ -18,6 +18,10 @@ For a directly installed release binary, run `source-doc-lint update --check`
 to check for a new version, or `source-doc-lint update` to download, verify,
 and install it. Use the original installation tool for a managed copy.
 
+On standalone release builds, successful interactive commands check GitHub
+at most once per day and suggest the update command when a newer release is
+available. Set `HEBBIAN_NO_UPDATE_CHECK=1` to skip automatic checks.
+
 Run from the directory containing `source-doc-lint.toml`:
 
 ```sh

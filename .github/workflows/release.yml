@@ -28,6 +28,8 @@ jobs:
           key: release-${{ matrix.target }}
       - run: cargo +stable test --locked --all-features --target ${{ matrix.target }}
       - run: cargo +stable build --locked --release --target ${{ matrix.target }}
+        env:
+          HEBBIAN_PUBLIC_CLI_RELEASE: "1"
       - name: Package binary and license
         shell: bash
         env:

@@ -1,7 +1,9 @@
+use std::io::{self, IsTerminal};
 use std::time::Duration;
 
 use anyhow::{Context, Result};
 use self_update::backends::github::{Update, UpdateBuilder};
+use self_update::check_interval::UpdateCheckGuard;
 use self_update::{ReleaseAsset, version::bump_is_greater};
 
 use crate::terminal_text::EscapedTerminalText;
@@ -20,15 +22,8 @@ enum UpdateAvailability {
 }
 
 pub fn run(check: bool) -> Result<()> {
-    let mut updater = Update::configure();
-    updater
-        .repo_owner("Hebbian-Robotics")
-        .repo_name(NAME)
-        .bin_name(NAME)
-        .current_version(INSTALLED_VERSION)
-        .timeout(Duration::from_secs(90));
-
     let archive_name = format!("{NAME}-{}.tar.gz", self_update::get_target());
+    let mut updater = release_updater(Duration::from_secs(90));
     update_from_release(&mut updater, INSTALLED_VERSION, &archive_name, check)
 }
 
@@ -63,6 +58,48 @@ fn update_from_release(
         }
     }
     Ok(())
+}
+
+pub fn notify() {
+    if option_env!("HEBBIAN_PUBLIC_CLI_RELEASE") != Some("1")
+        || !io::stdout().is_terminal()
+        || !io::stderr().is_terminal()
+        || std::env::var_os("HEBBIAN_NO_UPDATE_CHECK").is_some()
+    {
+        return;
+    }
+    let Some(directories) = directories_next::BaseDirs::new() else {
+        return;
+    };
+    let cache = directories.cache_dir().join(NAME);
+    let check = UpdateCheckGuard::new(cache.join("last-update-check"), Duration::from_hours(24));
+    if !check.should_check().unwrap_or_default()
+        || std::fs::create_dir_all(cache).is_err()
+        || check.record_check().is_err()
+    {
+        return;
+    }
+    let archive_name = format!("{NAME}-{}.tar.gz", self_update::get_target());
+    let updater = release_updater(Duration::from_millis(750));
+    if let Ok(UpdateAvailability::Available(available)) =
+        check_for_update(&updater, INSTALLED_VERSION, &archive_name)
+    {
+        eprintln!(
+            "{NAME} {} is available (installed: {INSTALLED_VERSION}). Run {NAME} update to install it.",
+            EscapedTerminalText(&available.version)
+        );
+    }
+}
+
+fn release_updater(timeout: Duration) -> UpdateBuilder {
+    let mut updater = Update::configure();
+    updater
+        .repo_owner("Hebbian-Robotics")
+        .repo_name(NAME)
+        .bin_name(NAME)
+        .current_version(INSTALLED_VERSION)
+        .timeout(timeout);
+    updater
 }
 
 fn check_for_update(
