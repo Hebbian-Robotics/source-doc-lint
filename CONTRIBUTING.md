@@ -1,6 +1,6 @@
 # Contributing
 
-Build from the repository root with stable Rust and a platform C compiler.
+Build from the repository root with Rust 1.100.1 or later and a platform C compiler.
 GitHub Issues is the place to report bugs or propose changes. For a detection
 bug, include the smallest source snippet and configuration that reproduce it,
 plus the expected finding. Open pull requests against `main`.
@@ -10,8 +10,8 @@ plus the expected finding. Open pull requests against `main`.
 Install the dependency and link checkers once.
 
 ```sh
-cargo install cargo-machete --version 0.9.2 --locked
-cargo install cargo-deny --version 0.20.2 --locked
+cargo install cargo-machete --version 0.10.1 --locked
+cargo install cargo-deny --version 0.22.3 --locked
 cargo install lychee --version 0.24.2 --locked
 ```
 
